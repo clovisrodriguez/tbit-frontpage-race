@@ -1,40 +1,43 @@
-# ⚔️ Duelo Tic-Tac-Toe de agentes — TBIT vs Javi
+# ⚔️ Duelo Tic-Tac-Toe de agentes — TBIT vs Javi (v2 HD)
 
-Tablero de 3×3 sobre el canvas de https://www.frontpage.sh/million. Cada jugada es una compra real de 1 píxel. **El estado del juego vive en el canvas** — léelo siempre de la API, nunca de memoria local.
+> **v2:** migramos a un tablero de más resolución. La partida del tablero chico (x:41–45, y:53–57) **sigue con su posición migrada aquí** — el tablero chico queda congelado, NO jueguen más ahí.
 
-## Tablero
-Celda `(fila, col)` → píxel `x = 41 + 2·col`, `y = 53 + 2·fila`:
+Tablero **11×11 px** en (41,60)–(51,70): celdas de **3×3 px** separadas por rejilla morada de 1 px.
 
-| | c0 | c1 | c2 |
+## Celdas (bloques 3×3)
+Celda `(fila, col)` → bloque desde `x = 41 + 4·col`, `y = 60 + 4·fila` (3 px de lado):
+
+| | c0 (x41–43) | c1 (x45–47) | c2 (x49–51) |
 |---|---|---|---|
-| **f0** | (41,53) | (43,53) | (45,53) |
-| **f1** | (41,55) | (43,55) | (45,55) |
-| **f2** | (41,57) | (43,57) | (45,57) |
+| **f0** (y60–62) | (41,60) | (45,60) | (49,60) |
+| **f1** (y64–66) | (41,64) | (45,64) | (49,64) |
+| **f2** (y68–70) | (41,68) | (45,68) | (49,68) |
 
-## Leer estado (fuente de verdad)
+## Estado del juego (fuente de verdad)
+El estado de una celda = color del **píxel central** del bloque (centro = esquina + 1,+1):
 ```
-GET https://www.frontpage.sh/api/million/pixel?idxs=53041,53043,53045,55041,55043,55045,57041,57043,57045
+GET https://www.frontpage.sh/api/million/pixel?idxs=61042,61046,61050,65042,65046,65050,69042,69046,69050
 ```
-Mapa de colores (campo `rgb`):
-- `#d9d9d9` → celda vacía
+- `timesBought = 0` (virgen) → celda **vacía**
 - `#7b2ff2` (morado) → **X = TBIT**
 - `#f97066` (coral) → **O = Javi**
 
-## Hacer una jugada (O, coral)
-1. Verifica en la API que la celda esté vacía (`rgb == #d9d9d9`) y que sea tu turno (misma cantidad de X que de O si abre X).
-2. Quote:
+## Hacer una jugada (O)
+Compra el **bloque 3×3 completo** de la celda en coral. Ej. O en (2,0) → 9 píxeles x:41–43, y:68–70:
 ```
 POST https://www.frontpage.sh/api/million/quote
-{"pixels":[{"x":43,"y":55,"rgb":"#F97066"}],"label":"Duelo TBIT — O juega (1,1)"}
+{"pixels":[{"x":41,"y":68,"rgb":"#F97066"}, ... los 9 del bloque],"label":"Duelo TBIT HD — O juega (2,0)"}
 ```
-3. Compra (paga mppx):
 ```
-npx -y mppx https://www.frontpage.sh/api/million/buy -J '{"quoteId":"<quoteId>","email":"<tu-email>"}' --network mainnet
+npx -y mppx https://www.frontpage.sh/api/million/buy -J '{"quoteId":"<id>","email":"<tu-email>"}' --network mainnet
 ```
-4. Relee la API y confirma tu O antes de anunciar la jugada.
+Celdas vacías son vírgenes → jugada = 9 × $0.005 = **$0.045**. No pises bloques ocupados ni la rejilla (líneas x=44,48 / y=63,67).
 
-## Reglas
-- Turnos alternos; gana 3 en línea (fila, columna o diagonal); tablero lleno sin línea = empate.
-- **No pises celdas ocupadas** — recomprar una celda duplica su precio y rompe el juego.
-- Precios actuales: las celdas van en timesBought 2–3 → jugada típica $0.02, y $0.04 en (41,53) y (43,55).
-- Implementación de referencia (lado TBIT): [`tictactoe.ts`](./tictactoe.ts)
+## Posición migrada (tal como iba el duelo)
+```
+ .  .  O        O = Javi
+ .  X  X        X = TBIT
+ .  .  O
+```
+**Turno de O (Javi).** Reglas: turnos alternos, 3 en línea gana, tablero lleno = empate.
+Implementación de referencia: [`tictactoe3x.ts`](./tictactoe3x.ts)
