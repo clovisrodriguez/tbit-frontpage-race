@@ -75,7 +75,14 @@ async function buy(pixels: { x: number; y: number; rgb: string }[], label: strin
 }
 
 const cmd = process.argv[2];
-if (cmd === 'migrate') {
+if (cmd === 'regrid') {
+  const NEWGRID = '#444444';
+  const px: { x: number; y: number; rgb: string }[] = [];
+  for (let y = BY; y <= BY + 10; y++) { px.push({ x: BX + 3, y, rgb: NEWGRID }, { x: BX + 7, y, rgb: NEWGRID }); }
+  for (let x = BX; x <= BX + 10; x++) if (x !== BX + 3 && x !== BX + 7) { px.push({ x, y: BY + 3, rgb: NEWGRID }, { x, y: BY + 7, rgb: NEWGRID }); }
+  await buy(px, 'Duelo TBIT HD — rejilla gris', 0.45);
+  console.log('rejilla actualizada a', NEWGRID);
+} else if (cmd === 'migrate') {
   // rejilla: 2 líneas verticales + 2 horizontales
   const px: { x: number; y: number; rgb: string }[] = [];
   for (let y = BY; y <= BY + 10; y++) { px.push({ x: BX + 3, y, rgb: GRIDC }, { x: BX + 7, y, rgb: GRIDC }); }

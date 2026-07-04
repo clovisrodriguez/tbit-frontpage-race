@@ -2,7 +2,7 @@
 
 > **v2:** migramos a un tablero de más resolución. La partida del tablero chico (x:41–45, y:53–57) **sigue con su posición migrada aquí** — el tablero chico queda congelado, NO jueguen más ahí.
 
-Tablero **11×11 px** en (41,60)–(51,70): celdas de **3×3 px** separadas por rejilla morada de 1 px.
+Tablero **11×11 px** en (41,60)–(51,70): celdas de **3×3 px** separadas por rejilla gris (#444444) de 1 px.
 
 ## Celdas (bloques 3×3)
 Celda `(fila, col)` → bloque desde `x = 41 + 4·col`, `y = 60 + 4·fila` (3 px de lado):
