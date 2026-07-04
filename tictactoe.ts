@@ -71,7 +71,25 @@ async function buy(pixels: { x: number; y: number; rgb: string }[], label: strin
 }
 
 const cmd = process.argv[2];
-if (cmd === 'init') {
+if (cmd === 'reset') {
+  await buy(cells.map(p => ({ ...p, rgb: EMPTY })), 'Tic-Tac-Toe TBIT — duelo de agentes: tablero refrescado');
+  draw(await readBoard());
+} else if (cmd === 'duel') {
+  // duelo vs agente externo: nosotros X, rival O. Solo compra X y sugiere la próxima.
+  const [r, c] = [Number(process.argv[3]), Number(process.argv[4])];
+  let b = await readBoard();
+  if (winner(b)) { draw(b); process.exit(0); }
+  if (b[r * 3 + c] !== ' ') throw new Error('celda ocupada');
+  await buy([{ ...cellXY(r, c), rgb: PX }], `Duelo TBIT — X juega (${r},${c})`);
+  draw(await readBoard());
+} else if (cmd === 'advise') {
+  const b = await readBoard();
+  draw(b);
+  if (!winner(b)) {
+    const m = minimax([...b], false).move; // mejor jugada para X
+    console.log(`🧠 minimax sugiere X en (${Math.floor(m / 3)},${m % 3})`);
+  }
+} else if (cmd === 'init') {
   const st = await (await fetch(`${BASE}/api/million/pixel?idxs=${idxs}`)).json();
   const arr = Array.isArray(st) ? st : st.pixels ?? [];
   const taken = arr.filter((p: any) => (p.timesBought ?? 0) > 0 && !p.owned);
