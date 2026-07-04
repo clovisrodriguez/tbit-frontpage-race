@@ -23,3 +23,15 @@ bun pixel-vivo.ts buy       # quote del píxel vivo
 bun pixel-vivo-update.ts    # ciclo: contar chats → quote → recompra vía mppx
 ```
 Pagos: `npx mppx` (MPP sobre USDC / Tempo mainnet). Wallet del equipo: `0x1435bB90f355f981c8e90b91Bd701F8B07D6812b`.
+
+## Reto 3 — Tic-Tac-Toe en el canvas ✅
+9 píxeles como tablero 3×3 bajo el wordmark: celdas en x={41,43,45}, y={53,55,57} (espaciado 2px).
+- Vacío `#D9D9D9` / X humano `#7B2FF2` / O IA `#F97066`
+- **El estado se lee SIEMPRE de `/api/million/pixel?idxs=`** (regla del reto), nunca de memoria local
+- Oponente IA: minimax completo (juega óptimo)
+- Cada jugada es una compra real vía mppx; detección de ganador/empate desde el estado del canvas
+```bash
+bun tictactoe.ts init        # compra el tablero vacío (9 px, $0.045)
+bun tictactoe.ts move 1 1    # X juega centro; la IA responde sola
+bun tictactoe.ts state       # pinta el tablero leyendo el canvas
+```
